@@ -44,7 +44,7 @@ nav a{height:44px;padding:0 18px;background:rgba(255,255,255,.55);color:var(--in
 .spots a{position:absolute;bottom:0;display:flex;align-items:flex-end;justify-content:center;outline-offset:-6px;-webkit-tap-highlight-color:transparent}
 .spots span{margin-bottom:50px;height:40px;padding:0 15px;border-radius:99px;background:#fff;color:var(--ink);font-size:15px;font-weight:550;display:inline-flex;align-items:center;white-space:nowrap;box-shadow:0 6px 22px rgba(0,0,0,.16);transition:background .3s,color .3s,padding .5s var(--out),transform .7s var(--out),opacity .4s}
 .spots em{font-style:normal;display:inline-block;max-width:0;overflow:hidden;opacity:0;transition:max-width .5s var(--out),opacity .3s}
-.spots .hot{z-index:2}.spots .hot span{background:var(--ink);color:#fff;padding:0 19px;transform:translateY(-6px)}.spots .hot em{max-width:4.2em;opacity:1}
+.spots .you span{background:var(--ink);color:#fff}.spots .hot{z-index:2}.spots .hot span{background:var(--ink);color:#fff;padding:0 19px;transform:translateY(-6px)}.spots .hot em{max-width:4.2em;opacity:1}
 .pick{display:none}
 .rd{width:54px;height:54px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;transition:transform .4s var(--out)}
 .stage.top header{opacity:0;transform:translateY(-20px);pointer-events:none}.stage.top header *{pointer-events:none}

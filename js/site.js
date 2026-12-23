@@ -7,13 +7,15 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
 $('#count').textContent = words[N] || N;
 
 /* ---- build the page from the list in sites.js */
-const P = [...S.map(s => ({ ...s, src: `img/people/${s.slug}.webp` })), { you: 1, name: 'Your brand', short: 'Your brand', img: [828, 1412], src: 'img/people/you.webp', ink: INK }];
+// the line-up: every site's person, with the empty spot for the visitor's brand in the middle. n = place in sites.js, slot(n) = place in the line-up
+const P = S.map((s, n) => ({ ...s, n, src: `img/people/${s.slug}.webp` })), M = Math.ceil(N / 2), slot = n => n < M ? n : n + 1;
+P.splice(M, 0, { you: 1, name: 'Your brand', short: 'Your brand', img: [828, 1412], src: 'img/people/you.webp', ink: INK });
 const mid = (P.length - 1) / 2;
 P.forEach((p, i) => {
   const im = p.el = new Image(); im.src = p.src; im.alt = ''; im.width = p.img[0]; im.height = p.img[1]; im.decoding = 'async'; im.draggable = false;
-  im.style.left = -p.img[0] / 2 + 'px'; p.z = 20 - Math.round(Math.abs(i - mid) * 2) + (i < mid ? 1 : 0); im.style.zIndex = p.z; if (p.you) im.style.opacity = .92; crowd.append(im);
+  im.style.left = -p.img[0] / 2 + 'px'; p.z = 20 - Math.round(Math.abs(i - mid) * 2) + (i < mid ? 1 : 0); im.style.zIndex = p.z; crowd.append(im);
   p.x = { v: 0, d: 0, t: 0 }; p.y = { v: 0, d: 0, t: 0 }; p.s = { v: .4, d: 0, t: .4 };
-  const a = p.a = document.createElement('a'); a.href = p.you ? '#yours' : '#' + p.slug; a.setAttribute('aria-label', p.you ? 'An empty spot for your brand' : `Open the ${p.name} website`);
+  const a = p.a = document.createElement('a'); if (p.you) a.className = 'you'; a.href = p.you ? '#yours' : '#' + p.slug; a.setAttribute('aria-label', p.you ? 'An empty spot for your brand' : `Open the ${p.name} website`);
   a.innerHTML = `<span><em>${p.you ? '' : 'Open&nbsp;'}</em>${p.short || p.name}</span>`; spots.append(a);
 });
 const veil = document.createElement('div'); veil.className = 'veil'; veil.style.zIndex = 30; crowd.append(veil);
@@ -42,7 +44,7 @@ $('#ask').onsubmit = e => {
 $('#cp').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText(CONTACT); b.textContent = 'Copied' } catch { b.textContent = 'Select the address to copy it' } setTimeout(() => b.textContent = 'Copy email', 2500) };
 
 /* ---- where everyone stands. Each person moves on springs, so any move can be interrupted */
-let W, H, wall, head, gapX, topY, mode = 'wall', hot = -1, pos = { v: Math.min(3, N - 1), d: 0, t: Math.min(3, N - 1) }, drag = null, px = 0, py = 0, mx = 0, my = 0, off = { v: 0, d: 0, t: 0 }, born = 0, born0 = 0;
+let W, H, wall, head, gapX, topY, mode = 'wall', hot = -1, pos = { v: M, d: 0, t: M }, drag = null, px = 0, py = 0, mx = 0, my = 0, off = { v: 0, d: 0, t: 0 }, born = 0, born0 = 0;
 const rise = [.02, .13, -.03, .08, .16, .04, .1, -.02, .03, .1, 0, .08];
 const jump = o => { o.v = o.t; o.d = 0 };
 function measure() {
@@ -117,10 +119,10 @@ function scene(p) { // background and colours follow the person you point at
 function point(i) {
   if (mode !== 'wall' || i === hot) return; if (hot >= 0) { P[hot].a.classList.remove('hot'); const q = P[hot]; clearTimeout(q.zt); q.zt = setTimeout(() => { if (hot !== P.indexOf(q)) q.el.style.zIndex = q.z }, 160) }
   hot = i; clearTimeout(point.t); const p = P[i];
-  if (p) { p.a.classList.add('hot'); clearTimeout(p.zt); p.el.style.zIndex = 40; warm(i) } veil.style.opacity = p ? .55 : 0;
+  if (p) { p.a.classList.add('hot'); clearTimeout(p.zt); p.el.style.zIndex = 40; if (!p.you) warm(p.n) } veil.style.opacity = p ? .55 : 0;
   point.t = setTimeout(() => scene(p), p ? 50 : 160); wake();
 }
-const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== i && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=5`; document.head.append(l) }, 220) };
+const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== slot(i) && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=6`; document.head.append(l) }, 220) };
 spots.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && wall) { const a = e.target.closest('a'); if (a) point(P.findIndex(p => p.a === a)) } });
 spots.addEventListener('pointerleave', () => { if (wall) point(-1) });
 spots.addEventListener('focusin', e => { if (wall && e.target.matches(':focus-visible')) point(P.findIndex(p => p.a === e.target)) });
@@ -128,14 +130,14 @@ spots.addEventListener('focusout', () => { if (wall && !spots.matches(':hover'))
 stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && wall) { px = e.clientX / W * 2 - 1; py = e.clientY / H * 2 - 1; wake() } });
 
 /* ---- swiping on narrow screens */
-function settle(i) { i = clamp(i, 0, P.length - 1); pos.t = i; const p = P[i]; P.forEach((q, j) => q.a.style.visibility = j === i ? 'visible' : 'hidden'); $('#op span').textContent = p.you ? 'Get a free mockup' : 'Open ' + (p.short || p.name); $('#pv').style.opacity = i ? 1 : .35; $('#nx').style.opacity = i < P.length - 1 ? 1 : .35; if (settle.on !== i || scene.w !== wall) { settle.on = i; scene(p) } scene.w = wall; wake() }
+function settle(i) { i = clamp(i, 0, P.length - 1); pos.t = i; const p = P[i]; P.forEach((q, j) => q.a.style.visibility = j === i ? 'visible' : 'hidden'); $('#op span').textContent = p.you ? 'Request a mockup' : 'Open ' + (p.short || p.name); $('#pv').style.opacity = i ? 1 : .35; $('#nx').style.opacity = i < P.length - 1 ? 1 : .35; if (settle.on !== i || scene.w !== wall) { settle.on = i; scene(p) } scene.w = wall; wake() }
 stage.addEventListener('pointerdown', e => { if (wall || mode !== 'wall' || e.target.closest('.pick,header')) return; drag = { x: e.clientX, p: pos.v, h: [[e.timeStamp, e.clientX]], id: e.pointerId, moved: 0 } });
 addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 8) return; if (!drag.moved) { drag.moved = 1; drag.x = e.clientX; try { stage.setPointerCapture(e.pointerId) } catch { } return } let v = drag.p - (e.clientX - drag.x) / gapX; const m = P.length - 1; if (v < 0) v *= .35; if (v > m) v = m + (v - m) * .35; pos.v = v; drag.h.push([e.timeStamp, e.clientX]); if (drag.h.length > 6) drag.h.shift(); wake() });
 const drop = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.moved) return; const a = d.h[0], b = d.h.at(-1), v = e.type === 'pointercancel' ? 0 : -(b[1] - a[1]) / Math.max(16, b[0] - a[0]) * 1000 / gapX; pos.d = v; const from = Math.round(d.p); settle(clamp(Math.round(pos.v + v * .16), from - 2, from + 2)); stage.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => stage.removeEventListener('click', stop, true), 60) };
 const stop = e => { e.preventDefault(); e.stopPropagation() };
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 $('#pv').onclick = () => settle(pos.t - 1); $('#nx').onclick = () => settle(pos.t + 1);
-$('#op').onclick = () => { const p = P[pos.t]; p.you ? glide('#yours') : openSite(pos.t, 'stage') };
+$('#op').onclick = () => { const p = P[pos.t]; p.you ? glide('#yours') : openSite(p.n, 'stage') };
 
 /* ---- scrolling */
 let lenis = null; if (!CALM && self.Lenis) { lenis = new Lenis({ duration: 1.1, easing: t => Math.min(1, 1.001 - 2 ** (-10 * t)), smoothWheel: true }); const r = t => { lenis.raf(t); requestAnimationFrame(r) }; requestAnimationFrame(r) }
@@ -164,7 +166,7 @@ function lift(on, y = 0) { // the line-up becomes the full-screen backdrop
   if (!on && spacer) { spacer.remove(); spacer = null; stage.classList.remove('top', 'off'); off.v = off.t = off.d = 0; stage.style.transform = '' }
 }
 function load(i, my) {
-  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=5`; f.allow = 'autoplay';
+  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=6`; f.allow = 'autoplay';
   line.className = ''; line.getBoundingClientRect(); line.className = 'go1';
   $('.bar').className = 'bar'; const nx = S[(i + 1) % N]; $('#nt span').innerHTML = `Next<em>: ${nx.short || nx.name}</em>`; $('#nt').setAttribute('aria-label', `Next website: ${nx.name}`); view.setAttribute('aria-label', s.name + ' website');
   frame.append(f); return new Promise(r => { f.onload = () => r(f); setTimeout(() => r(f), 25000) }).then(f => { if (my === job) line.className = 'go2'; return f });
@@ -175,7 +177,7 @@ async function openSite(i, src, quick) {
   view.hidden = false; view.getBoundingClientRect(); view.classList.add('on'); $$('iframe', frame).forEach(f => { f.classList.remove('in'); setTimeout(() => f.remove(), 450) });
   const got = load(i, my);
   if (src === 'card') await grow(i, true);
-  else { if (hot >= 0) P[hot].a.classList.remove('hot'); if (!spacer) lift(true, scrollY < H ? -scrollY : H); keepY = 0; mode = 'open'; hot = i; veil.style.opacity = 0; P.forEach(p => { p.el.style.zIndex = p === P[i] ? 50 : p.z }); scene(P[i]); awake = true; wake(); await wait(quick || CALM ? 300 : 1050) }
+  else { if (hot >= 0) P[hot].a.classList.remove('hot'); if (!spacer) lift(true, scrollY < H ? -scrollY : H); keepY = 0; mode = 'open'; hot = slot(i); veil.style.opacity = 0; P.forEach(p => { p.el.style.zIndex = p === P[hot] ? 50 : p.z }); scene(P[hot]); awake = true; wake(); await wait(quick || CALM ? 300 : 1050) }
   const f = await got; if (my !== job) return f.remove(); await wait(280); if (my !== job) return f.remove();
   f.classList.add('in'); f.focus({ preventScroll: true }); await wait(650); if (my !== job) return;
   stage.classList.toggle('off', !!spacer); if (spacer) awake = false; $$('.grow').forEach(g => g.remove());
@@ -197,7 +199,7 @@ async function closeSite(hist = true, to) { // to: leave for another part of the
     const back = grow(i, false); f.forEach(e => { e.style.transitionDuration = '.2s'; e.classList.remove('in') }); await back; $$('.grow').forEach(g => g.remove()); f.forEach(e => e.remove());
   } else {
     awake = true; wake(); f.forEach(e => { e.style.transitionDuration = '.4s'; e.classList.remove('in') }); glide(0, true); await wait(CALM ? 60 : 330); f.forEach(e => e.remove()); if (my !== job) return;
-    closing = true; reset(i); await wait(CALM ? 0 : 520); if (my !== job) return; lift(false); measure(); wake(); await wait(500); if (my === job) closing = false;
+    closing = true; reset(slot(i)); await wait(CALM ? 0 : 520); if (my !== job) return; lift(false); measure(); wake(); await wait(500); if (my === job) closing = false;
   }
   if (my !== job) return; inside = false; view.hidden = true; root.classList.remove('shut'); lenis?.start(); onScroll(); if (lastFocus?.isConnected && lastFocus !== document.body && !to) lastFocus.focus({ preventScroll: true });
 }
@@ -221,6 +223,6 @@ const begin = () => {
   if (k >= 0) openSite(k, 'stage', true); else if (/^#(websites|yours)$/.test(location.hash)) glide(location.hash, true);
 };
 history.scrollRestoration = 'manual';
-Promise.race([Promise.all([document.fonts?.load('700 40px Mona'), ...P.map(p => p.el.decode().catch(() => { }))]), wait(3500)]).then(begin);
+Promise.race([Promise.all([document.fonts?.load('700 40px Mona')?.catch(() => { }), ...P.map(p => p.el.decode().catch(() => { }))]), wait(3500)]).then(begin);
 S.forEach(s => { const m = s.bg.match(/url\((.*?)\)/); if (m) new Image().src = m[1] });
 }
