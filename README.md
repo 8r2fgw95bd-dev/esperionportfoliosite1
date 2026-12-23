@@ -18,3 +18,6 @@ The brand websites are unofficial design concepts. Brand names, logos and produc
 
 ## After a change
 Browsers keep old copies for ten minutes. To make a change show at once, raise the `?v=` number in `index.html` (styles and scripts) and in `load()` in `js/site.js` (the brand sites).
+
+## View counter
+Put the GoatCounter site code in `window.GOATCOUNTER` in `js/sites.js`. It counts the home page (`/`), each brand site when it opens (`/gap`, `/nike` and so on) and each mockup request (`request-mockup`). Stats are at `https://<code>.goatcounter.com`. To leave out your own visits, open the site once with `#toggle-goatcounter` at the end of the address.

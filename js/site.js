@@ -20,10 +20,22 @@ const veil = document.createElement('div'); veil.className = 'veil'; veil.style.
 $('.names ul').innerHTML = S.map(s => `<li><a href="#${s.slug}">${s.name}${ARROW}</a></li>`).join('');
 $('.deck').innerHTML = S.map((s, i) => `<article class="card" style="z-index:${i + 1}"><a class="win" href="#${s.slug}" tabindex="-1" aria-hidden="true"><video muted loop playsinline preload="none" poster="video/${s.slug}.jpg" data-src="video/${s.slug}.mp4"></video></a><div class="cap"><div><h3>${s.name}</h3><p>${s.text}</p></div><a class="go" href="#${s.slug}" aria-label="Open the ${s.name} website">Open website</a></div></article>`).join('');
 const names = $$('.names li'), cards = $$('.card'), list = $('.list');
+/* ---- view counter: the home page, each brand site when it opens, and each request. No cookies. Off without a code */
+let count = () => { };
+if (/^[a-z0-9-]+$/i.test(window.GOATCOUNTER || '')) {
+  const early = [], g = document.createElement('script'); let ready = false;
+  const send = v => { try { window.goatcounter.count(v) } catch { } };
+  window.goatcounter = { no_onload: true, no_events: true };
+  count = (path, title, event = false) => { const v = { path, title, event }; ready ? send(v) : early.push(v) };
+  g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+  g.onload = () => { ready = true; early.splice(0).forEach(send) }; document.head.append(g);
+  count('/', 'Home');
+}
 $$('.em').forEach(a => { a.href = 'mailto:' + CONTACT; a.textContent = CONTACT });
 $('#ask').onsubmit = e => {
   e.preventDefault(); const f = new FormData(e.target), v = k => (f.get(k) || '').trim(), more = [v('link') && 'Website or Instagram: ' + v('link'), v('about') && 'What we make: ' + v('about')].filter(Boolean).join('\n');
   const body = ['Hi Esperion,', `I'd like a homepage mockup for ${v('brand')}.`, more, 'Thanks!'].filter(Boolean).join('\n\n');
+  count('request-mockup', 'Mockup request opened', true);
   location.href = `mailto:${CONTACT}?subject=${encodeURIComponent('Mockup request: ' + v('brand'))}&body=${encodeURIComponent(body)}`;
   $('#sent').textContent = 'Your email app should be open now, so press send there. If nothing opened, write to the address below.';
 };
@@ -108,7 +120,7 @@ function point(i) {
   if (p) { p.a.classList.add('hot'); clearTimeout(p.zt); p.el.style.zIndex = 40; warm(i) } veil.style.opacity = p ? .55 : 0;
   point.t = setTimeout(() => scene(p), p ? 50 : 160); wake();
 }
-const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== i && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=4`; document.head.append(l) }, 220) };
+const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== i && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=5`; document.head.append(l) }, 220) };
 spots.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && wall) { const a = e.target.closest('a'); if (a) point(P.findIndex(p => p.a === a)) } });
 spots.addEventListener('pointerleave', () => { if (wall) point(-1) });
 spots.addEventListener('focusin', e => { if (wall && e.target.matches(':focus-visible')) point(P.findIndex(p => p.a === e.target)) });
@@ -152,13 +164,13 @@ function lift(on, y = 0) { // the line-up becomes the full-screen backdrop
   if (!on && spacer) { spacer.remove(); spacer = null; stage.classList.remove('top', 'off'); off.v = off.t = off.d = 0; stage.style.transform = '' }
 }
 function load(i, my) {
-  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=4`; f.allow = 'autoplay';
+  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=5`; f.allow = 'autoplay';
   line.className = ''; line.getBoundingClientRect(); line.className = 'go1';
   $('.bar').className = 'bar'; const nx = S[(i + 1) % N]; $('#nt span').innerHTML = `Next<em>: ${nx.short || nx.name}</em>`; $('#nt').setAttribute('aria-label', `Next website: ${nx.name}`); view.setAttribute('aria-label', s.name + ' website');
   frame.append(f); return new Promise(r => { f.onload = () => r(f); setTimeout(() => r(f), 25000) }).then(f => { if (my === job) line.className = 'go2'; return f });
 }
 async function openSite(i, src, quick) {
-  if (i === now && inside) return; const my = ++job, s = S[i]; closing = false; lastFocus = document.activeElement; from = src; now = i; inside = true; play(-1); lenis?.stop(); root.classList.add('shut'); say(`Opening ${s.name}`);
+  if (i === now && inside) return; const my = ++job, s = S[i]; closing = false; lastFocus = document.activeElement; from = src; now = i; inside = true; play(-1); lenis?.stop(); root.classList.add('shut'); say(`Opening ${s.name}`); count('/' + s.slug, s.name);
   if (location.hash !== '#' + s.slug) history.pushState(null, '', '#' + s.slug);
   view.hidden = false; view.getBoundingClientRect(); view.classList.add('on'); $$('iframe', frame).forEach(f => { f.classList.remove('in'); setTimeout(() => f.remove(), 450) });
   const got = load(i, my);

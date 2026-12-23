@@ -31,3 +31,5 @@ window.SITES = [
 ];
 /* Mockup requests are sent to this address. */
 window.CONTACT = 'arnav.webdesign@gmail.com';
+/* View counter (goatcounter.com). Put the site code here: for https://mycode.goatcounter.com it is 'mycode'. Empty = off. */
+window.GOATCOUNTER = '';
