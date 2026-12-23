@@ -6,6 +6,11 @@ const [, , slug, file, out] = process.argv, F = 1000 / 24;
 const PLAN = {
   sp5der: async a => { await a.hold(40); await a.scroll(1500, 50); await a.scroll(a.top('#shop'), 26); await a.hold(12); await a.scroll(a.top('#tv'), 26); await a.hold(20); await a.scroll(a.top('#fit'), 24); await a.click('#rnd'); await a.hold(34) },
   gap: async a => { await a.hold(46); for (let i = 0; i < 4; i++) { await a.click('#up'); await a.hold(44) } },
+  polo: async a => { await a.hold(30); for (let i = 0; i < 5; i++) { await a.click('[data-by="1"]'); await a.hold(40) } },
+  uniqlo: async a => { await a.hold(44); await a.scroll(900, 50); await a.hold(20); await a.scroll(1700, 40); await a.hold(10); await a.scroll(0, 26); await a.click('[data-view="c"]'); await a.hold(46) },
+  'north-face': async a => { await a.hold(18); await a.scroll(11200, 226, 1) },
+  nike: async a => { await a.hold(40); await a.scroll(a.top('#shop'), 190, 1); await a.hold(14) },
+  stussy: async a => { await a.hold(74); await a.click('[data-go="skate"]'); await a.hold(52); await a.click('[data-go="outer"]'); await a.hold(52); await a.click('[data-go="eight"]'); await a.hold(52) },
   comfrt: async a => { await a.hold(40); await a.scroll(a.top('#am'), 34); await a.hold(12); await a.scroll(a.top('#pm'), 36); await a.hold(12); await a.scroll(a.top('#nap'), 36); await a.hold(12); await a.scroll(a.top('#night'), 30); await a.click('#lamp'); await a.hold(26) }
 };
 (async () => {
@@ -36,7 +41,7 @@ const PLAN = {
   const frame = async () => { for (let k = 0; k < 40 && await p.evaluate(() => __cold()); k++) await p.waitForTimeout(50); await p.evaluate(ms => __step(ms), F); await p.screenshot({ path: `${out}/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 88 }) };
   const a = {
     top: s => ({ s }), hold: async k => { for (; k--;) await frame() }, click: s => p.evaluate(s => document.querySelector(s).click(), s),
-    scroll: async (to, k) => { if (to.s) to = await p.evaluate(s => document.querySelector(s).getBoundingClientRect().top + scrollY, to.s); const y0 = y; for (let i = 1; i <= k; i++) { const u = i / k, e = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2; y = y0 + (to - y0) * e; await p.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y); await frame() } }
+    scroll: async (to, k, even) => { if (to.s) to = await p.evaluate(s => document.querySelector(s).getBoundingClientRect().top + scrollY, to.s); const y0 = y; for (let i = 1; i <= k; i++) { const u = i / k, e = even ? u : u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2; y = y0 + (to - y0) * e; await p.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y); await frame() } }
   };
   await PLAN[slug](a); console.log(slug, n, 'frames', ((Date.now() - T0) / 1000).toFixed(0) + 's'); await b.close();
 })();

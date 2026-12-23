@@ -18,13 +18,28 @@ NEW = {
     link=('<span>Portfolio design by Esperion</span>', '<span>Portfolio design by Esperion. <a href="../../#yours" onclick="event.preventDefault();parent.postMessage(\'esperion-request\',\'*\')">Request a mockup</a></span>')),
   'comfrt': dict(mark='id="dock"', over='dialog[open]', low=0, css='body .note{height:52px;padding:0 150px;display:grid;place-items:center}body .logo{margin-top:6px}@media(max-width:640px){body .note{padding:0 64px}}'),
 }
+REQ = '<a href="../../#yours" onclick="event.preventDefault();event.stopPropagation();parent.postMessage(\'esperion-request\',\'*\')">Request a mockup</a>'
+NEW.update({
+  # two sites have no page to scroll, so the request link sits in their own small print
+  'stussy': dict(mark='id="slip"', over='.op', esc='.op,.td,.mk',
+    css='body #lab{left:50%;top:13px;translate:-50% 0;width:max-content;max-width:calc(100vw - 132px);text-align:center;pointer-events:auto}#lab a{color:inherit;font-weight:700}body #flt{padding:16px 160px 14px 130px}@media(max-width:700px){body #flt{padding:58px 14px 10px}}',
+    link=('Not affiliated with Stüssy.</p>', 'Not affiliated with Stüssy. ' + REQ + '</p>')),
+  'polo': dict(mark='id="mag"', over='.x-none', css='.i2 a{color:inherit}.tall .k2{display:none}',
+    link=('and belong to Ralph Lauren.</p>', 'and belong to Ralph Lauren.<br>' + REQ + '</p>'), swap=('H=vh-bar;}', 'H=vh-bar-50;top=50}')),  # phones: the magazine starts under the two buttons
+  'uniqlo': dict(mark='class="tabs"', over='.bag:not([hidden])', esc='.bag:not([hidden]),.fit.on', low=0,
+    css='body .note{min-height:52px;display:grid;place-items:center;text-align:center;padding:5px 150px}@media(min-width:821px){body header.bar{padding:0 158px 0 112px}}@media(max-width:820px){body .note{padding:5px 64px}body header.bar{padding:0 62px}body .foot{padding-bottom:26px}body .esp-strip{padding-bottom:84px!important}}'),
+  'north-face': dict(mark='class="track"', over='dialog[open]', low=0, after='</main>',
+    css='@media(min-width:701px){body .bar{padding:0 176px 0 138px}}@media(max-width:700px),(orientation:portrait){html:root{--tb:104px}body .bar{align-items:flex-end;padding-bottom:6px}}'),
+  'nike': dict(mark='id="ad"', over='dialog[open]', low=68, css='body .note{padding:12px 150px}@media(max-width:760px){body .note{padding:9px 64px;font-size:12px}}'),
+})
 new = NEW.get(slug)
 if new and new['mark'] not in page: new = None  # an older version of that site
 over = new['over'] if new else 'dialog[open]'
-watch = "'open','class','inert'" if new else "'open'"
+esc = new.get('esc', over) if new else over
+watch = "'open','class','inert','hidden'" if new else "'open'"
 add = f'''<meta name="robots" content="noindex"><script>
 if(top===self)location.replace('../../#{slug}');
-else addEventListener('keydown',function(e){{if(e.key==='Escape'&&!document.querySelector('{over}'))parent.postMessage('esperion-close','*')}},true);
+else addEventListener('keydown',function(e){{if(e.key==='Escape'&&!document.querySelector('{esc}'))parent.postMessage('esperion-close','*')}},true);
 /* tell the portfolio how visible its Back and Next buttons should be */
 if(top!==self)(function(){{var last=0,dir='',near=false,was='';
 function tell(){{var y=scrollY,s=document.querySelector('{over}')?'none':y<120||near?'':dir;if(s!==was)parent.postMessage('bar-'+(was=s),'*')}}
@@ -39,6 +54,9 @@ body header#hd::before{{top:-52px}}body header#hd::after{{content:"";position:ab
 {pill}</style>'''
 if new:
     add = add[:add.index('<style>')] + '<style>' + new['css'] + '</style>'
+    if 'swap' in new:
+        assert page.count(new['swap'][0]) == 1
+        page = page.replace(*new['swap'])
     if 'label' in new: page = page.replace('<body>', '<body>' + new['label'], 1)
 i = page.lower().find('<head>')
 i = i + 6 if i >= 0 else page.lower().find('<meta')
@@ -50,9 +68,11 @@ if new and 'link' in new:
     page = page.replace(*new['link'])
 else:
     if new: strip = strip.replace('padding:26px 20px', f"padding:26px 20px {26 + new['low']}px")
-    k = page.lower().rfind('</footer>')
-    assert k > 0, 'no </footer> found'
-    page = page[:k + 9] + strip + page[k + 9:]
+    if new: strip = strip.replace('<aside ', '<aside class="esp-strip" ')
+    end = new.get('after', '</footer>') if new else '</footer>'
+    k = page.lower().rfind(end)
+    assert k > 0, 'no ' + end + ' found'
+    page = page[:k + len(end)] + strip + page[k + len(end):]
 out = pathlib.Path(__file__).resolve().parent.parent / 'work' / slug / 'index.html'
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(page, encoding='utf-8')
