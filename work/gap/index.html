@@ -318,7 +318,9 @@ const metal=()=>{const o=R.outputColorSpace,m=R.toneMapping;R.outputColorSpace=T
 // ---- layout
 let W=0,H=0,asp=1,wide=true,wasp=0;const NAVY=[.035,.085,.23],WHITE=[.985,.985,.985];
 const words=()=>{const w=asp>.8;if(S[0].w&&w===wide&&Math.abs(asp-wasp)<.04)return;wide=w;wasp=asp;for(const s of S){s.w?.dispose();s.w=word(s.c.w,w)}};
-const person=(n,h)=>{const z=wide?1.0+.035*h:Math.min(.94,asp*1.98)*(1+.03*h),b=wide?-1.05:-1.0;return[wide?0:(S[n].c.dx||0),b+z,z,1]};
+// no head may start above the menu: headY is the highest a head can sit, headTop finds where it starts in the photo
+const headTop=h=>h?Math.max(0,Math.floor(h.indexOf(1)/72))/96:0,headY=()=>1-2*((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nh'))||32)+12)/H;
+const person=(n,h)=>{const z=wide?1.0+.035*h:Math.min(.94,asp*1.98)*(1+.03*h),b=wide?-1.05:-1.0;return[wide?0:(S[n].c.dx||0),Math.min(b+z,headY()-z*(1-2*headTop(S[n].hit))),z,1]};
 const put=(slot,n,h)=>{const u=sc.u,s=S[n];u['map'+slot].value=s.t;u['msk'+slot].value=s.m;u['wrd'+slot].value=s.w;u['P'+slot].value.set(...person(n,h));const hw=asp*(wide?.965:.93),hh=hw*s.w.k,P=u['P'+slot].value,top=wide?.69:.70;u['W'+slot].value.set(0,top-hh,hw,hh);u['C'+slot].value.set(...(s.c.white?WHITE:NAVY));u['S'+slot].value.set(0,0);if(!slot){u.spread.value=1;u.two.value=0;u.blur.value=0;const L=s.w.L;[u.L0,u.L1,u.L2].forEach((q,i)=>q.value.set(...(L[i]||[0,0,0])))}};
 const size=()=>{dirty=1;px(low());W=cv.clientWidth;H=cv.clientHeight;asp=W/H;R.setSize(W,H,false);cam.aspect=asp;cam.updateProjectionMatrix();const d=R.getDrawingBufferSize(V2());ra.setSize(d.x,d.y);rb.setSize(d.x,d.y);words();for(const p of[sc,sw,tb])p.u.asp.value=asp;sc.u.tall.value=wide?0:1;sheet.material.uniforms.asp.value=asp};size();const level=n=>{lv=n;size()};
 const shot=(r,n,h)=>{R.setRenderTarget(r);put(0,n,h);sc.draw();R.setRenderTarget(null)};
