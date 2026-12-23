@@ -10,9 +10,10 @@ addEventListener('pointermove',function(e){var n=e.pointerType==='mouse'&&e.clie
 new MutationObserver(tell).observe(document,{subtree:true,attributes:true,attributeFilter:['open']})})()
 </script><style>
 /* the Back and Next buttons sit in the corners of the label row, so the row is 52px and the menu stays under it */
-html:root{--nh:52px}body .note{padding:0 150px}body header#hd{top:52px}body header#hd.away{transform:translateY(calc(-100% - 54px))}
+html:root{--nh:52px}body .note{padding:0 150px;background:none}body header#hd{top:52px}body header#hd.away{transform:translateY(calc(-100% - 54px))}
 body header#hd::before{top:-52px}body header#hd::after{content:"";position:absolute;inset:-52px 0 100%;background:inherit;z-index:-1}
 @media(max-width:640px){body .note{padding:0 64px}}
+body .note{left:50%!important;right:auto;top:26px;translate:-50% -50%;height:auto;width:max-content;max-width:calc(100% - 132px);padding:6px 14px!important;border-radius:99px;background:rgba(255,255,255,.74);color:#1d1d1f}
 </style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Uniqlo homepage concept (unofficial)</title>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>

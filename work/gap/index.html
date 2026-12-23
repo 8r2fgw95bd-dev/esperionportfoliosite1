@@ -10,7 +10,7 @@ addEventListener('pointermove',function(e){var n=e.pointerType==='mouse'&&e.clie
 new MutationObserver(tell).observe(document,{subtree:true,attributes:true,attributeFilter:['open']})})()
 </script><style>
 /* the Back and Next buttons sit in the corners of the label row, so the row is 52px and the menu stays under it */
-html:root{--nh:52px}body .note{padding:0 150px}body header#hd{top:52px}body header#hd.away{transform:translateY(calc(-100% - 54px))}
+html:root{--nh:52px}body .note{padding:0 150px;background:none;color:#0b1c46}body header#hd{top:52px}body header#hd.away{transform:translateY(calc(-100% - 54px))}
 body header#hd::before{top:-52px}body header#hd::after{content:"";position:absolute;inset:-52px 0 100%;background:inherit;z-index:-1}
 @media(max-width:640px){body .note{padding:0 64px}}
 </style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">

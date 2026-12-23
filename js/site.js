@@ -108,7 +108,7 @@ function point(i) {
   if (p) { p.a.classList.add('hot'); clearTimeout(p.zt); p.el.style.zIndex = 40; warm(i) } veil.style.opacity = p ? .55 : 0;
   point.t = setTimeout(() => scene(p), p ? 50 : 160); wake();
 }
-const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== i && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=2`; document.head.append(l) }, 220) };
+const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== i && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=3`; document.head.append(l) }, 220) };
 spots.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && wall) { const a = e.target.closest('a'); if (a) point(P.findIndex(p => p.a === a)) } });
 spots.addEventListener('pointerleave', () => { if (wall) point(-1) });
 spots.addEventListener('focusin', e => { if (wall && e.target.matches(':focus-visible')) point(P.findIndex(p => p.a === e.target)) });
@@ -152,7 +152,7 @@ function lift(on, y = 0) { // the line-up becomes the full-screen backdrop
   if (!on && spacer) { spacer.remove(); spacer = null; stage.classList.remove('top', 'off'); off.v = off.t = off.d = 0; stage.style.transform = '' }
 }
 function load(i, my) {
-  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=2`; f.allow = 'autoplay';
+  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=3`; f.allow = 'autoplay';
   line.className = ''; line.getBoundingClientRect(); line.className = 'go1';
   $('.bar').className = 'bar'; const nx = S[(i + 1) % N]; $('#nt span').innerHTML = `Next<em>: ${nx.short || nx.name}</em>`; $('#nt').setAttribute('aria-label', `Next website: ${nx.name}`); view.setAttribute('aria-label', s.name + ' website');
   frame.append(f); return new Promise(r => { f.onload = () => r(f); setTimeout(() => r(f), 25000) }).then(f => { if (my === job) line.className = 'go2'; return f });
