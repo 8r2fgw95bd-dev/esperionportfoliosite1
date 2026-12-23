@@ -1,1 +1,73 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Esperion web portfolio</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#e9e9ea;color:#0c0c0d;font:500 20px system-ui">Esperion web portfolio opens shortly.</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Esperion web portfolio</title>
+<meta name="description" content="Concept websites for clothing brands, designed by Esperion. Click a person to open their website.">
+<meta property="og:title" content="Esperion web portfolio">
+<meta property="og:description" content="Concept websites for clothing brands. Click a person to open their website.">
+<meta property="og:image" content="https://8r2fgw95bd-dev.github.io/esperionportfoliosite1/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e4e4e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c0c0d'/%3E%3Cpath d='M10 9h13v3.4H10zM10 14.3h10v3.4H10zM10 19.6h13V23H10z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<section class="stage" id="top" aria-label="The line-up">
+  <div class="bg a"></div><div class="bg b"></div>
+  <div class="word" aria-hidden="true"></div>
+  <div class="crowd" aria-hidden="true"></div>
+  <header>
+    <h1>Esperion <span>web portfolio</span></h1>
+    <p class="lead"><span id="count">Eight</span> concept websites for clothing brands. <b class="wide">Click a person to open their website.</b><b class="slim">Swipe the line-up, then tap to open.</b></p>
+    <nav aria-label="Main"><a href="#websites">All websites</a><a href="#yours">Request a mockup</a></nav>
+  </header>
+  <div class="spots"></div>
+  <div class="pick"><button class="rd" id="pv" aria-label="Previous website"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><button class="go" id="op"><span></span></button><button class="rd" id="nx" aria-label="Next website"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></div>
+</section>
+
+<main>
+  <section class="list" id="websites" aria-label="All websites">
+    <div class="hold">
+      <div class="names"><h2>Watch one, then step inside</h2><ul></ul><p>Unofficial concepts by Esperion. Not affiliated with the brands.</p></div>
+      <div class="deck"></div>
+    </div>
+  </section>
+
+  <section class="yours" id="yours">
+    <div class="tx">
+      <h2>The empty spot is for your brand</h2>
+      <p>Want a website like the ones above? Tell us about your brand and request a homepage mockup designed for it.</p>
+      <form id="ask">
+        <label for="f-brand">Brand name<input id="f-brand" name="brand" required autocomplete="organization" maxlength="80"></label>
+        <label for="f-link">Website or Instagram, if you have one<input id="f-link" name="link" autocomplete="off" maxlength="160"></label>
+        <label for="f-about">What do you make?<textarea id="f-about" name="about" rows="2" maxlength="600"></textarea></label>
+        <button class="go">Request a mockup</button>
+      </form>
+      <p class="mail" id="sent" role="status">This opens an email to us with your answers filled in.</p>
+      <p class="mail"><a class="em" href="#"></a> <button id="cp">Copy email</button></p>
+    </div>
+    <div class="who" role="img" aria-label="A person-shaped cut-out filled with film of the websites"><video muted playsinline preload="none"></video></div>
+  </section>
+</main>
+
+<footer>
+  <b>Esperion</b><a class="em" href="#"></a>
+  <p>These websites are design concepts. The brands did not ask for or approve them, and nothing on them is for sale. Brand names, logos and product photos belong to their owners.</p>
+</footer>
+
+<div class="view" id="view" role="dialog" aria-modal="true" aria-label="Website" hidden>
+  <div class="bar"><button id="bk"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2.5 8H14"/></svg>Back</button><p><b></b> <span>concept by Esperion</span></p><button id="nt"><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m9 3 5 5-5 5M13.500 8H2"/></svg></button><i></i></div>
+  <div class="frame"></div>
+</div>
+<p class="sr" id="say" role="status"></p>
+
+<noscript><style>.names ul,.stage .pick{display:none}</style><p style="padding:24px">This portfolio needs JavaScript to open the websites.</p></noscript>
+<script src="js/lenis.min.js"></script>
+<script src="js/sites.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
