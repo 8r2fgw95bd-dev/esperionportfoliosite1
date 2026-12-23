@@ -5,8 +5,19 @@ slug, src = sys.argv[1:3]
 page = pathlib.Path(src).read_text(encoding='utf-8')
 add = f'''<meta name="robots" content="noindex"><script>
 if(top===self)location.replace('../../#{slug}');
-else addEventListener('keydown',function(e){{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))parent.postMessage('esperion-close','*')}},true)
-</script>'''
+else addEventListener('keydown',function(e){{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))parent.postMessage('esperion-close','*')}},true);
+/* tell the portfolio how visible its Back and Next buttons should be */
+if(top!==self)(function(){{var last=0,dir='',near=false,was='';
+function tell(){{var y=scrollY,s=document.querySelector('dialog[open]')?'none':y<120||near?'':dir;if(s!==was)parent.postMessage('bar-'+(was=s),'*')}}
+addEventListener('scroll',function(){{var y=scrollY;if(y>last+3){{dir='quiet';last=y}}else if(y<last-12){{dir='half';last=y}}tell()}},{{passive:true}});
+addEventListener('pointermove',function(e){{var n=e.pointerType==='mouse'&&e.clientY<72;if(n!==near){{near=n;tell()}}}},{{passive:true}});
+new MutationObserver(tell).observe(document,{{subtree:true,attributes:true,attributeFilter:['open']}})}})()
+</script><style>
+/* the Back and Next buttons sit in the corners of the label row, so the row is 52px and the menu stays under it */
+html:root{{--nh:52px}}body .note{{padding:0 150px}}body header#hd{{top:52px}}body header#hd.away{{transform:translateY(calc(-100% - 54px))}}
+body header#hd::before{{top:-52px}}body header#hd::after{{content:"";position:absolute;inset:-52px 0 100%;background:inherit;z-index:-1}}
+@media(max-width:640px){{body .note{{padding:0 64px}}}}
+</style>'''
 i = page.lower().find('<head>')
 i = i + 6 if i >= 0 else page.lower().find('<meta')
 assert i >= 0, 'no <head> or <meta> found'

@@ -15,3 +15,6 @@ The live site is built from the files in this repo. No build step.
 `tools/film-site.js` and `tools/cut-people.py` are the scripts that made the films and cut-outs. Their paths point at the machine they were made on.
 
 The brand websites are unofficial design concepts. Brand names, logos and product photos belong to their owners.
+
+## After a change
+Browsers keep old copies for ten minutes. To make a change show at once, raise the `?v=` number in `index.html` (styles and scripts) and in `load()` in `js/site.js` (the brand sites).

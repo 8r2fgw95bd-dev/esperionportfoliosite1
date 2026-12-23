@@ -1,7 +1,7 @@
 {
 const S = SITES, N = S.length, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const BAR = 52, stage = $('.stage'), crowd = $('.crowd'), spots = $('.spots'), view = $('#view'), frame = $('.frame'), INK = '#0c0c0d', LIGHT = '#e4e4e6';
+const stage = $('.stage'), crowd = $('.crowd'), spots = $('.spots'), view = $('#view'), frame = $('.frame'), INK = '#0c0c0d', LIGHT = '#e4e4e6';
 const ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.500 4H12v6.500"/></svg>';
 const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 $('#count').textContent = words[N] || N;
@@ -46,8 +46,8 @@ function aim() {
   P.forEach((p, i) => {
     let x, y, s = head / 300;
     if (mode === 'open') {
-      const f = W >= 700 ? p.fit : p.fitPhone, h = H - BAR;
-      if (i === hot && f) { s = (W >= 700 ? f[0] * h : f[0] * W) / p.img[1]; x = f[2] * W; y = BAR + f[1] * h }
+      const f = W >= 700 ? p.fit : p.fitPhone, h = H;
+      if (i === hot && f) { s = (W >= 700 ? f[0] * h : f[0] * W) / p.img[1]; x = f[2] * W; y = f[1] * h }
       else { const side = i < hot ? -1 : 1; x = p.cx0 ?? p.cx; x = side < 0 ? Math.min(x, W * .5) - W * .75 : Math.max(x, W * .5) + W * .75; y = topY + head * .4; s *= 1.05 }
     } else if (wall) {
       x = p.cx; y = topY - rise[i % rise.length] * head;
@@ -108,7 +108,7 @@ function point(i) {
   if (p) { p.a.classList.add('hot'); clearTimeout(p.zt); p.el.style.zIndex = 40; warm(i) } veil.style.opacity = p ? .55 : 0;
   point.t = setTimeout(() => scene(p), p ? 50 : 160); wake();
 }
-const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== i && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html`; document.head.append(l) }, 220) };
+const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== i && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=2`; document.head.append(l) }, 220) };
 spots.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && wall) { const a = e.target.closest('a'); if (a) point(P.findIndex(p => p.a === a)) } });
 spots.addEventListener('pointerleave', () => { if (wall) point(-1) });
 spots.addEventListener('focusin', e => { if (wall && e.target.matches(':focus-visible')) point(P.findIndex(p => p.a === e.target)) });
@@ -152,9 +152,9 @@ function lift(on, y = 0) { // the line-up becomes the full-screen backdrop
   if (!on && spacer) { spacer.remove(); spacer = null; stage.classList.remove('top', 'off'); off.v = off.t = off.d = 0; stage.style.transform = '' }
 }
 function load(i, my) {
-  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html`; f.allow = 'autoplay';
+  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=2`; f.allow = 'autoplay';
   line.className = ''; line.getBoundingClientRect(); line.className = 'go1';
-  $('.bar p b').textContent = s.name; const nx = S[(i + 1) % N]; $('#nt span').innerHTML = `Next<em>: ${nx.short || nx.name}</em>`; $('#nt').setAttribute('aria-label', `Next website: ${nx.name}`); view.setAttribute('aria-label', s.name + ' website');
+  $('.bar').className = 'bar'; const nx = S[(i + 1) % N]; $('#nt span').innerHTML = `Next<em>: ${nx.short || nx.name}</em>`; $('#nt').setAttribute('aria-label', `Next website: ${nx.name}`); view.setAttribute('aria-label', s.name + ' website');
   frame.append(f); return new Promise(r => { f.onload = () => r(f); setTimeout(() => r(f), 25000) }).then(f => { if (my === job) line.className = 'go2'; return f });
 }
 async function openSite(i, src, quick) {
@@ -169,7 +169,7 @@ async function openSite(i, src, quick) {
   stage.classList.toggle('off', !!spacer); if (spacer) awake = false; $$('.grow').forEach(g => g.remove());
 }
 function grow(i, out) { // the little screen in the list grows to fill the window, or shrinks back
-  const win = $('.win', cards[i]), v = $('video', win), r = win.getBoundingClientRect(), g = document.createElement('div'), c = document.createElement('canvas'), full = { left: '0px', top: BAR + 'px', width: innerWidth + 'px', height: innerHeight - BAR + 'px', borderRadius: '0px' }, small = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '22px' };
+  const win = $('.win', cards[i]), v = $('video', win), r = win.getBoundingClientRect(), g = document.createElement('div'), c = document.createElement('canvas'), full = { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px' }, small = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '22px' };
   g.className = 'grow'; c.width = 1120; c.height = 700; const x = c.getContext('2d'), put = m => { try { x.drawImage(m, 0, 0, 1120, 700) } catch { } };
   if (v.readyState > 1) put(v); else { const im = new Image(); im.onload = () => put(im); im.src = v.poster }
   g.append(c); $$('.grow').forEach(e => e.remove()); document.body.append(g); Object.assign(g.style, out ? full : small); if (CALM) return Promise.resolve();
@@ -192,7 +192,7 @@ async function closeSite(hist = true, to) { // to: leave for another part of the
 function reset(i) { mode = 'wall'; hot = -1; P.forEach(p => { p.a.classList.remove('hot'); p.el.style.zIndex = p.z }); veil.style.opacity = 0; if (i != null) P[i].el.style.zIndex = 50; setTimeout(() => { if (mode === 'wall' && wall && hot !== i) P[i ?? 0].el.style.zIndex = P[i ?? 0].z }, 700); if (wall) scene(null); else { if (i != null) { pos.v = pos.t = i; pos.d = 0 } settle.on = -1; settle(pos.t) } wake() }
 $('#bk').onclick = () => closeSite(); $('#nt').onclick = () => { const i = (now + 1) % N; if (from === 'card') { if (!spacer) lift(true); keepFrom = 'card' } openSite(i, 'stage').then(() => { }); if (keepFrom) { from = keepFrom; keepFrom = null } };
 let keepFrom = null;
-addEventListener('message', e => { if (!$$('iframe', frame).some(f => f.contentWindow === e.source)) return; if (e.data === 'esperion-close') closeSite(); if (e.data === 'esperion-request') closeSite(true, '#yours') });
+addEventListener('message', e => { if (!$$('iframe', frame).some(f => f.contentWindow === e.source)) return; if (/^bar-/.test(e.data)) $('.bar').className = 'bar ' + e.data.slice(4); if (e.data === 'esperion-close') closeSite(); if (e.data === 'esperion-request') closeSite(true, '#yours') });
 addEventListener('keydown', e => { if (inside) { if (e.key === 'Escape') closeSite() } else if (!wall && scrollY < H / 2) { if (e.key === 'ArrowRight') settle(pos.t + 1); if (e.key === 'ArrowLeft') settle(pos.t - 1) } });
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); const h = a.hash.slice(1), i = S.findIndex(s => s.slug === h); if (i >= 0) openSite(i, a.closest('.stage') ? 'stage' : 'card'); else glide(a.hash) });
 addEventListener('popstate', () => { const i = S.findIndex(s => s.slug === location.hash.slice(1)); i >= 0 ? openSite(i, 'stage') : closeSite(false) });
