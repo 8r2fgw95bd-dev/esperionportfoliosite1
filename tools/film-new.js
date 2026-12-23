@@ -10,7 +10,7 @@ const PLAN = {
   uniqlo: async a => { await a.hold(44); await a.scroll(900, 50); await a.hold(20); await a.scroll(1700, 40); await a.hold(10); await a.scroll(0, 26); await a.click('[data-view="c"]'); await a.hold(46) },
   'north-face': async a => { await a.hold(18); await a.scroll(11200, 226, 1) },
   nike: async a => { await a.hold(40); await a.scroll(a.top('#shop'), 190, 1); await a.hold(14) },
-  stussy: async a => { await a.hold(74); await a.click('[data-go="skate"]'); await a.hold(52); await a.click('[data-go="outer"]'); await a.hold(52); await a.click('[data-go="eight"]'); await a.hold(52) },
+  stussy: async a => { await a.hold(38); await a.click('#list button:nth-child(6)'); await a.hold(38); await a.click('#x'); await a.hold(20); await a.click('#tidy'); await a.hold(50); await a.click('[data-go="skate"]'); await a.hold(46); await a.click('[data-go="eight"]'); await a.hold(44) },
   comfrt: async a => { await a.hold(40); await a.scroll(a.top('#am'), 34); await a.hold(12); await a.scroll(a.top('#pm'), 36); await a.hold(12); await a.scroll(a.top('#nap'), 36); await a.hold(12); await a.scroll(a.top('#night'), 30); await a.click('#lamp'); await a.hold(26) }
 };
 (async () => {
