@@ -100,12 +100,13 @@ const wake = () => { if (!raf && awake) raf = requestAnimationFrame(tick) };
 /* ---- the big word behind everyone */
 let cur = 'Esperion', bgOn = 0;
 const wordEl = $('.word');
+let wp = null; // the word on screen now. Only one can stay, however fast the pointer moves
 function word(txt, keep) {
-  let p = $('.word p.in');
+  let p = wp;
   if (!p || p.dataset.t !== txt) {
-    if (p) { const o = p; o.className = 'gone'; setTimeout(() => o.remove(), 900) }
-    p = document.createElement('p'); p.dataset.t = txt; p.innerHTML = [...txt].map((c, i) => `<s style="--i:${i}"><i>${c === ' ' ? '&nbsp;' : c}</i></s>`).join(''); wordEl.append(p);
-    if (keep || CALM) p.className = 'in'; else { p.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => { if (p.className !== 'gone') p.className = 'in' })) }
+    for (const o of [...wordEl.children]) { if (o.className !== 'in') { if (o.className !== 'gone') o.remove(); continue } o.className = 'gone'; setTimeout(() => o.remove(), 900) }
+    p = wp = document.createElement('p'); p.dataset.t = txt; p.innerHTML = [...txt].map((c, i) => `<s style="--i:${i}"><i>${c === ' ' ? '&nbsp;' : c}</i></s>`).join(''); wordEl.append(p);
+    if (keep || CALM) p.className = 'in'; else { p.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => { if (p === wp) p.className = 'in' })) }
   } else if (!keep) return;
   cur = txt;
   const n = txt.length, st = n <= 4 ? 125 : n <= 8 ? 112 : 82; p.style.fontStretch = st + '%'; p.style.fontSize = '100px';
@@ -122,7 +123,7 @@ function point(i) {
   if (p) { p.a.classList.add('hot'); clearTimeout(p.zt); p.el.style.zIndex = 40; if (!p.you) warm(p.n) } veil.style.opacity = p ? .55 : 0;
   point.t = setTimeout(() => scene(p), p ? 50 : 160); wake();
 }
-const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== slot(i) && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=9`; document.head.append(l) }, 220) };
+const ready = new Set(); const warm = i => { const s = S[i]; if (!s || ready.has(i) || navigator.connection?.saveData) return; clearTimeout(warm.t); warm.t = setTimeout(() => { if (hot !== slot(i) && active !== i) return; ready.add(i); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `work/${s.slug}/index.html?v=10`; document.head.append(l) }, 220) };
 spots.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && wall) { const a = e.target.closest('a'); if (a) point(P.findIndex(p => p.a === a)) } });
 spots.addEventListener('pointerleave', () => { if (wall) point(-1) });
 spots.addEventListener('focusin', e => { if (wall && e.target.matches(':focus-visible')) point(P.findIndex(p => p.a === e.target)) });
@@ -166,7 +167,7 @@ function lift(on, y = 0) { // the line-up becomes the full-screen backdrop
   if (!on && spacer) { spacer.remove(); spacer = null; stage.classList.remove('top', 'off'); off.v = off.t = off.d = 0; stage.style.transform = '' }
 }
 function load(i, my) {
-  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=9`; f.allow = 'autoplay';
+  const s = S[i], f = document.createElement('iframe'), line = $('.bar i'); f.title = s.name + ' concept website'; f.src = `work/${s.slug}/index.html?v=10`; f.allow = 'autoplay';
   line.className = ''; line.getBoundingClientRect(); line.className = 'go1';
   $('.bar').className = 'bar'; const nx = S[(i + 1) % N]; $('#nt span').innerHTML = `Next<em>: ${nx.short || nx.name}</em>`; $('#nt').setAttribute('aria-label', `Next website: ${nx.name}`); view.setAttribute('aria-label', s.name + ' website');
   frame.append(f); return new Promise(r => { f.onload = () => r(f); setTimeout(() => r(f), 25000) }).then(f => { if (my === job) line.className = 'go2'; return f });
